@@ -1,0 +1,4 @@
+# Optional local embeddings (multilingual-e5-small, ~470 MB download on first use).
+# Install with: pip install -r requirements-rag.txt
+# Without it, EMBEDDING_BACKEND=auto falls back to the deterministic hash embedder.
+sentence-transformers>=3.0

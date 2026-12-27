@@ -1,0 +1,732 @@
+{
+  "trace": {
+    "kind": "success",
+    "run_name": "shramii-success-visit-charge-faq",
+    "run_id": "trace-success",
+    "fault": "none",
+    "note": "Successful call: keypad confirm, grounded FAQ answer, details saved, slot confirmed.",
+    "generated_at": "2026-12-27T14:54:35Z",
+    "langsmith_enabled": false,
+    "langsmith_url": null,
+    "langsmith_status": "LangSmith is not configured (LANGSMITH_TRACING/LANGSMITH_API_KEY unset); this is the local structured trace fallback."
+  },
+  "model": {
+    "backend": "fake",
+    "model": "fake-deterministic",
+    "prompt_version": "v1",
+    "fault": "none"
+  },
+  "faq": {
+    "entries": 21,
+    "files": [
+      "faq.md",
+      "price_list.md"
+    ],
+    "embedding_backend": "hash",
+    "embedding_model": "hash-ngram-v1",
+    "fallback_reason": null,
+    "min_score": 0.42,
+    "top_k": 3,
+    "llm_backend": "fake",
+    "llm_model": "fake-deterministic"
+  },
+  "steps": [
+    {
+      "input": "_(start run)_",
+      "nodes": [
+        "load_day",
+        "advance"
+      ],
+      "llm_calls": [],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 1,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "calling",
+          "decision": "start_call",
+          "reason_code": "START_CALL",
+          "reason": "Calling Asha Verma about tomorrow's washing machine visit (10 am to 12 pm); do-not-call checked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": null,
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:1:a1:t1",
+        "text": "Hello, this is Shramii home repair service. Your washing machine visit is booked for tomorrow, 10 am to 12 pm. Press 1 to confirm, 2 to cancel, or 3 to reschedule. You can also speak your answer.",
+        "step": "menu",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [
+          {
+            "key": "1",
+            "label": "Confirm"
+          },
+          {
+            "key": "2",
+            "label": "Cancel"
+          },
+          {
+            "key": "3",
+            "label": "Reschedule"
+          }
+        ],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "key `1`",
+      "nodes": [
+        "calling"
+      ],
+      "llm_calls": [],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 2,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "calling",
+          "decision": "confirm_visit",
+          "reason_code": "CONFIRMED",
+          "reason": "Customer confirmed the visit (key 1); slot 10-12 is booked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": "Thank you, your visit for tomorrow, 10 am to 12 pm, is confirmed.",
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:1:a1:t2",
+        "text": "In a few words, what is the problem with your washing machine?",
+        "step": "problem",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "say \"What is the visit charge?\"",
+      "nodes": [
+        "detail",
+        "faq"
+      ],
+      "llm_calls": [
+        {
+          "schema": "FaqAnswer",
+          "model": "fake-deterministic",
+          "backend": "fake",
+          "prompt_version": "v1",
+          "fault": "none",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are the FAQ reader for Shramii, a home-appliance repair service in India.\nAnswer the customer's question using ONLY the entries inside the CONTEXT block.\n\nReturn only JSON: {\"answered\": true|false, \"answer\": \"...\"}.\n- If the context entries answer the question, set answered=true and reply in the customer's language (en = English, hi = Hindi in Devanagari, hinglish = Hindi in Latin letters). Keep it under 60 words.\n- If the context does not answer the question, set answered=false and answer=\"\". Never guess.\n- NEVER give a repair cost estimate or price for fixing a problem, not even a range. The context only lists fixed fees such as visit/inspection charges; those may be quoted when asked."
+            },
+            {
+              "role": "human",
+              "content": "TASK: faq_answer\nPROMPT_VERSION: v1\nLANGUAGE: en\nCONTEXT_START\n- [visit_charge] The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance.\n- [fee_emergency] Urgent safety cases are prioritised for a call back at no extra charge. The standard inspection fee applies.\n- [cancellation_policy] Yes. Cancelling is free at any time before the technician arrives. Any slot held for you is released.\nCONTEXT_END\nUTTERANCE_START\nWhat is the visit charge?\nUTTERANCE_END"
+            }
+          ],
+          "started_at": "2026-12-27T14:54:35Z",
+          "outcome": "ok",
+          "attempts": 1,
+          "errors": [],
+          "result": {
+            "answered": true,
+            "answer": "The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance."
+          },
+          "duration_ms": 2.581
+        }
+      ],
+      "faq_events": [
+        {
+          "language": "en",
+          "question": "What is the visit charge?",
+          "kind": "answered",
+          "answered": true,
+          "reply": "The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance.",
+          "needs_handoff": false,
+          "reason_code": null,
+          "retrieved": [
+            {
+              "id": "visit_charge",
+              "score": 1.0
+            },
+            {
+              "id": "fee_emergency",
+              "score": 0.5712
+            },
+            {
+              "id": "cancellation_policy",
+              "score": 0.4009
+            }
+          ],
+          "model_errors": [],
+          "embedding_backend": "hash"
+        }
+      ],
+      "decisions": [
+        {
+          "seq": 3,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "detail",
+          "decision": "customer_question",
+          "reason_code": "FAQ_QUESTION",
+          "reason": "Customer asked: \"What is the visit charge?\"",
+          "sent_to_human": false
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "faq",
+          "decision": "faq_answered",
+          "reason_code": "FAQ_ANSWERED",
+          "reason": "Answered \"What is the visit charge?\" from FAQ entries visit_charge, fee_emergency, cancellation_policy",
+          "sent_to_human": false
+        }
+      ],
+      "reply": "The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance.",
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:1:a1:t3",
+        "text": "Sorry, I did not catch that. What is the problem with your washing machine?",
+        "step": "problem",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "say \"the drum is not spinning\"",
+      "nodes": [
+        "detail"
+      ],
+      "llm_calls": [
+        {
+          "schema": "Extraction",
+          "model": "fake-deterministic",
+          "backend": "fake",
+          "prompt_version": "v1",
+          "fault": "none",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are the language reader for Shramii, a home-appliance repair service in India. You do not decide anything; you only turn ONE customer utterance into the Extraction JSON.\n\nReturn only JSON with exactly these fields:\n- intent: one of \"confirm\", \"cancel\", \"reschedule\", \"question\", \"opt_out\", \"unclear\"\n- appliance: lowercase snake_case appliance name if mentioned, else null\n- problem: what is wrong with the appliance, only if the customer describes it at this step, else null\n- landmark: a nearby landmark for the home, only if the customer gives one at this step, else null\n- preferred_slot: one of ['10-12', '12-14', '14-16', '16-18'] if the customer mentions a preferred time window, else null"
+            },
+            {
+              "role": "human",
+              "content": "TASK: extract\nPROMPT_VERSION: v1\nSTEP: problem\nLANGUAGE: en\nAPPLIANCE: washing_machine\nCONFIRMED_ONCE: yes\nQUESTION_ASKED_START\nSorry, I did not catch that. What is the problem with your washing machine?\nQUESTION_ASKED_END\nUTTERANCE_START\nthe drum is not spinning\nUTTERANCE_END"
+            }
+          ],
+          "started_at": "2026-12-27T14:54:35Z",
+          "outcome": "ok",
+          "attempts": 1,
+          "errors": [],
+          "result": {
+            "intent": "unclear",
+            "appliance": null,
+            "problem": "the drum is not spinning",
+            "landmark": null,
+            "preferred_slot": null,
+            "slot_certainty": null,
+            "urgent": false,
+            "urgency_reason": null,
+            "language": "en"
+          },
+          "duration_ms": 15.102
+        }
+      ],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 5,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "detail",
+          "decision": "save_problem",
+          "reason_code": "PROBLEM_SAVED",
+          "reason": "Problem recorded: \"the drum is not spinning\"",
+          "sent_to_human": false
+        }
+      ],
+      "reply": null,
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:1:a1:t4",
+        "text": "What landmark is your home near?",
+        "step": "landmark",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "say \"near the SBI ATM\"",
+      "nodes": [
+        "detail"
+      ],
+      "llm_calls": [
+        {
+          "schema": "Extraction",
+          "model": "fake-deterministic",
+          "backend": "fake",
+          "prompt_version": "v1",
+          "fault": "none",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are the language reader for Shramii, a home-appliance repair service in India. You do not decide anything; you only turn ONE customer utterance into the Extraction JSON.\n\nReturn only JSON with exactly these fields:\n- intent: one of \"confirm\", \"cancel\", \"reschedule\", \"question\", \"opt_out\", \"unclear\"\n- appliance: lowercase snake_case appliance name if mentioned, else null\n- problem: what is wrong with the appliance, only if the customer describes it at this step, else null\n- landmark: a nearby landmark for the home, only if the customer gives one at this step, else null\n- preferred_slot: one of ['10-12', '12-14', '14-16', '16-18'] if the customer mentions a preferred time window, else null"
+            },
+            {
+              "role": "human",
+              "content": "TASK: extract\nPROMPT_VERSION: v1\nSTEP: landmark\nLANGUAGE: en\nAPPLIANCE: washing_machine\nCONFIRMED_ONCE: yes\nQUESTION_ASKED_START\nWhat landmark is your home near?\nQUESTION_ASKED_END\nUTTERANCE_START\nnear the SBI ATM\nUTTERANCE_END"
+            }
+          ],
+          "started_at": "2026-12-27T14:54:35Z",
+          "outcome": "ok",
+          "attempts": 1,
+          "errors": [],
+          "result": {
+            "intent": "unclear",
+            "appliance": null,
+            "problem": null,
+            "landmark": "near the SBI ATM",
+            "preferred_slot": null,
+            "slot_certainty": null,
+            "urgent": false,
+            "urgency_reason": null,
+            "language": "en"
+          },
+          "duration_ms": 1.624
+        }
+      ],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 6,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "detail",
+          "decision": "save_landmark",
+          "reason_code": "LANDMARK_SAVED",
+          "reason": "Landmark recorded: \"near the SBI ATM\"",
+          "sent_to_human": false
+        }
+      ],
+      "reply": null,
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:1:a1:t5",
+        "text": "Your visit is for tomorrow, 10 am to 12 pm. Is that time still fine? Press 1 if it is fine, or 2 to change the time.",
+        "step": "confirm_slot",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [
+          {
+            "key": "1",
+            "label": "Time is fine"
+          },
+          {
+            "key": "2",
+            "label": "Change the time"
+          }
+        ],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "key `1`",
+      "nodes": [
+        "detail",
+        "advance"
+      ],
+      "llm_calls": [],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 7,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "detail",
+          "decision": "call_completed",
+          "reason_code": "VISIT_CONFIRMED",
+          "reason": "Call complete: visit confirmed for slot 10-12 with problem and landmark saved",
+          "sent_to_human": false
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 2,
+          "agent": "calling",
+          "decision": "start_call",
+          "reason_code": "START_CALL",
+          "reason": "Calling Ramesh Iyer about tomorrow's fridge visit (10 am to 12 pm); do-not-call checked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": "Thank you. Your visit is confirmed for tomorrow, 10 am to 12 pm. Our technician will come with your details. Goodbye.",
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-success:call:2:a1:t1",
+        "text": "Hello, this is Shramii home repair service. Your fridge visit is booked for tomorrow, 10 am to 12 pm. Press 1 to confirm, 2 to cancel, or 3 to reschedule. You can also speak your answer.",
+        "step": "menu",
+        "visit_id": 2,
+        "customer_name": "Ramesh Iyer",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [
+          {
+            "key": "1",
+            "label": "Confirm"
+          },
+          {
+            "key": "2",
+            "label": "Cancel"
+          },
+          {
+            "key": "3",
+            "label": "Reschedule"
+          }
+        ],
+        "handoffs": []
+      }
+    }
+  ],
+  "handoffs": [],
+  "decisions": [
+    {
+      "seq": 1,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "calling",
+      "decision": "start_call",
+      "reason_code": "START_CALL",
+      "reason": "Calling Asha Verma about tomorrow's washing machine visit (10 am to 12 pm); do-not-call checked",
+      "sent_to_human": false
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "calling",
+      "decision": "confirm_visit",
+      "reason_code": "CONFIRMED",
+      "reason": "Customer confirmed the visit (key 1); slot 10-12 is booked",
+      "sent_to_human": false
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "detail",
+      "decision": "customer_question",
+      "reason_code": "FAQ_QUESTION",
+      "reason": "Customer asked: \"What is the visit charge?\"",
+      "sent_to_human": false
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "faq",
+      "decision": "faq_answered",
+      "reason_code": "FAQ_ANSWERED",
+      "reason": "Answered \"What is the visit charge?\" from FAQ entries visit_charge, fee_emergency, cancellation_policy",
+      "sent_to_human": false
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "detail",
+      "decision": "save_problem",
+      "reason_code": "PROBLEM_SAVED",
+      "reason": "Problem recorded: \"the drum is not spinning\"",
+      "sent_to_human": false
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "detail",
+      "decision": "save_landmark",
+      "reason_code": "LANDMARK_SAVED",
+      "reason": "Landmark recorded: \"near the SBI ATM\"",
+      "sent_to_human": false
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "detail",
+      "decision": "call_completed",
+      "reason_code": "VISIT_CONFIRMED",
+      "reason": "Call complete: visit confirmed for slot 10-12 with problem and landmark saved",
+      "sent_to_human": false
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 2,
+      "agent": "calling",
+      "decision": "start_call",
+      "reason_code": "START_CALL",
+      "reason": "Calling Ramesh Iyer about tomorrow's fridge visit (10 am to 12 pm); do-not-call checked",
+      "sent_to_human": false
+    }
+  ],
+  "store_effect": {
+    "visits": [
+      {
+        "id": 1,
+        "customer_id": 1,
+        "visit_date": "2026-12-28",
+        "appliance": "washing_machine",
+        "problem": "the drum is not spinning",
+        "landmark": "near the SBI ATM",
+        "status": "confirmed",
+        "requested_slot": null,
+        "slot_certainty": null,
+        "customer_name": "Asha Verma",
+        "phone": "+91-98200-10001",
+        "language": "en",
+        "do_not_call": false,
+        "active_slot": {
+          "id": 1,
+          "technician_id": 1,
+          "visit_date": "2026-12-28",
+          "slot_code": "10-12",
+          "visit_id": 1,
+          "status": "booked",
+          "reason": "customer confirmed by phone (key 1)"
+        }
+      },
+      {
+        "id": 2,
+        "customer_id": 2,
+        "visit_date": "2026-12-28",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "status": "pending",
+        "requested_slot": null,
+        "slot_certainty": null,
+        "customer_name": "Ramesh Iyer",
+        "phone": "+91-98200-10002",
+        "language": "en",
+        "do_not_call": false,
+        "active_slot": {
+          "id": 2,
+          "technician_id": 2,
+          "visit_date": "2026-12-28",
+          "slot_code": "10-12",
+          "visit_id": 2,
+          "status": "held",
+          "reason": "seed: reserved for tomorrow's visit, awaiting confirmation"
+        }
+      }
+    ],
+    "active_schedule": [
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "10-12",
+        "visit_id": 1,
+        "schedule_status": "booked",
+        "reason": "customer confirmed by phone (key 1)",
+        "customer_name": "Asha Verma",
+        "phone": "+91-98200-10001",
+        "language": "en",
+        "appliance": "washing_machine",
+        "problem": "the drum is not spinning",
+        "landmark": "near the SBI ATM",
+        "visit_status": "confirmed"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "12-14",
+        "visit_id": 3,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Sunita Devi",
+        "phone": "+91-98200-10003",
+        "language": "hi",
+        "appliance": "ceiling_fan",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "14-16",
+        "visit_id": 6,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Deepak Yadav",
+        "phone": "+91-98200-10006",
+        "language": "hinglish",
+        "appliance": "washing_machine",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "16-18",
+        "visit_id": 9,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Neha Kulkarni",
+        "phone": "+91-98200-10009",
+        "language": "hinglish",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "10-12",
+        "visit_id": 2,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Ramesh Iyer",
+        "phone": "+91-98200-10002",
+        "language": "en",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "12-14",
+        "visit_id": 4,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Imran Sheikh",
+        "phone": "+91-98200-10004",
+        "language": "hinglish",
+        "appliance": "air_conditioner",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "14-16",
+        "visit_id": 7,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Farida Khan",
+        "phone": "+91-98200-10007",
+        "language": "hi",
+        "appliance": "water_heater",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "12-14",
+        "visit_id": 5,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Kavita Nair",
+        "phone": "+91-98200-10005",
+        "language": "en",
+        "appliance": "microwave_oven",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "14-16",
+        "visit_id": 8,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Arjun Mehta",
+        "phone": "+91-98200-10008",
+        "language": "en",
+        "appliance": "dishwasher",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "16-18",
+        "visit_id": 10,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Meera Joshi",
+        "phone": "+91-98200-10010",
+        "language": "en",
+        "appliance": "air_conditioner",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      }
+    ]
+  },
+  "mongo": {
+    "transcripts": [
+      {
+        "call_id": "trace-success:call:1",
+        "visit_id": 1,
+        "purpose": "confirm",
+        "outcome": "confirmed",
+        "turns": 13
+      }
+    ],
+    "extractions": [
+      {
+        "visit_id": 1,
+        "attempts": 1,
+        "failed": false,
+        "errors": []
+      },
+      {
+        "visit_id": 1,
+        "attempts": 1,
+        "failed": false,
+        "errors": []
+      }
+    ],
+    "decision_logs": 8,
+    "write_failures": 0
+  }
+}

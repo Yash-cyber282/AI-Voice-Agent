@@ -1,0 +1,33 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+web/node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+
+# Local databases / scratch
+.pgdata/
+.mongodata/
+*.log
+.DS_Store
+Thumbs.db
+
+# Traces captured for the submission
+traces/*.png
+traces/*.json
+!traces/.gitkeep
+.mongologs/

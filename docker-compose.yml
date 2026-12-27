@@ -1,0 +1,45 @@
+# Local databases for the Shramii Voice AI Agent demo.
+#   docker compose up -d
+#   docker compose ps        # wait for both services to report healthy
+#
+# Host ports are shifted (5433, 27018) so the stack does not clash with a
+# Postgres or MongoDB you may already run. The credentials below are local
+# demo values and are overridable from the environment.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shramii-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shramii}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shramii_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-shramii}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shramii} -d ${POSTGRES_DB:-shramii}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  mongo:
+    image: mongo:8.0
+    container_name: shramii-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-shramii}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-shramii_local_dev}
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
+  mongodata:

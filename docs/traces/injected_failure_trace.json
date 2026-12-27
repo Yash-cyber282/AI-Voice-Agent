@@ -1,0 +1,489 @@
+{
+  "trace": {
+    "kind": "injected_failure",
+    "run_name": "shramii-injected-timeout-failure",
+    "run_id": "trace-injected-timeout",
+    "fault": "timeout",
+    "note": "INJECTED failure: LLM_FAULT=timeout was set on purpose with the test switch; the timeout is not a live provider outage. The keypad still worked, the model call failed, was retried once, then the call was handed to a human.",
+    "generated_at": "2026-12-27T14:54:35Z",
+    "langsmith_enabled": false,
+    "langsmith_url": null,
+    "langsmith_status": "LangSmith is not configured (LANGSMITH_TRACING/LANGSMITH_API_KEY unset); this is the local structured trace fallback."
+  },
+  "model": {
+    "backend": "fake",
+    "model": "fake-deterministic",
+    "prompt_version": "v1",
+    "fault": "timeout"
+  },
+  "faq": {
+    "entries": 21,
+    "files": [
+      "faq.md",
+      "price_list.md"
+    ],
+    "embedding_backend": "hash",
+    "embedding_model": "hash-ngram-v1",
+    "fallback_reason": null,
+    "min_score": 0.42,
+    "top_k": 3,
+    "llm_backend": "fake",
+    "llm_model": "fake-deterministic"
+  },
+  "steps": [
+    {
+      "input": "_(start run)_",
+      "nodes": [
+        "load_day",
+        "advance"
+      ],
+      "llm_calls": [],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 1,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "calling",
+          "decision": "start_call",
+          "reason_code": "START_CALL",
+          "reason": "Calling Asha Verma about tomorrow's washing machine visit (10 am to 12 pm); do-not-call checked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": null,
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-injected-timeout:call:1:a1:t1",
+        "text": "Hello, this is Shramii home repair service. Your washing machine visit is booked for tomorrow, 10 am to 12 pm. Press 1 to confirm, 2 to cancel, or 3 to reschedule. You can also speak your answer.",
+        "step": "menu",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [
+          {
+            "key": "1",
+            "label": "Confirm"
+          },
+          {
+            "key": "2",
+            "label": "Cancel"
+          },
+          {
+            "key": "3",
+            "label": "Reschedule"
+          }
+        ],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "key `1`",
+      "nodes": [
+        "calling"
+      ],
+      "llm_calls": [],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 2,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "calling",
+          "decision": "confirm_visit",
+          "reason_code": "CONFIRMED",
+          "reason": "Customer confirmed the visit (key 1); slot 10-12 is booked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": "Thank you, your visit for tomorrow, 10 am to 12 pm, is confirmed.",
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-injected-timeout:call:1:a1:t2",
+        "text": "In a few words, what is the problem with your washing machine?",
+        "step": "problem",
+        "visit_id": 1,
+        "customer_name": "Asha Verma",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [],
+        "handoffs": []
+      }
+    },
+    {
+      "input": "say \"the drum is not spinning\"",
+      "nodes": [
+        "detail",
+        "advance"
+      ],
+      "llm_calls": [
+        {
+          "schema": "Extraction",
+          "model": "fake-deterministic",
+          "backend": "fake",
+          "prompt_version": "v1",
+          "fault": "timeout",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You are the language reader for Shramii, a home-appliance repair service in India. You do not decide anything; you only turn ONE customer utterance into the Extraction JSON.\n\nReturn only JSON with exactly these fields:\n- intent: one of \"confirm\", \"cancel\", \"reschedule\", \"question\", \"opt_out\", \"unclear\"\n- appliance: lowercase snake_case appliance name if mentioned, else null\n- problem: what is wrong with the appliance, only if the customer describes it at this step, else null\n- landmark: a nearby landmark for the home, only if the customer gives one at this step, else null\n- preferred_slot: one of ['10-12', '12-14', '14-16', '16-18'] if the customer mentions a preferred time window, else null"
+            },
+            {
+              "role": "human",
+              "content": "TASK: extract\nPROMPT_VERSION: v1\nSTEP: problem\nLANGUAGE: en\nAPPLIANCE: washing_machine\nCONFIRMED_ONCE: yes\nQUESTION_ASKED_START\nIn a few words, what is the problem with your washing machine?\nQUESTION_ASKED_END\nUTTERANCE_START\nthe drum is not spinning\nUTTERANCE_END"
+            }
+          ],
+          "started_at": "2026-12-27T14:54:35Z",
+          "outcome": "unavailable_after_retry",
+          "attempts": 2,
+          "errors": [
+            "attempt 1: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)",
+            "attempt 2: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)"
+          ],
+          "result": null,
+          "duration_ms": 0.226
+        }
+      ],
+      "faq_events": [],
+      "decisions": [
+        {
+          "seq": 3,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 1,
+          "agent": "detail",
+          "decision": "handoff_model_failed",
+          "reason_code": "MODEL_UNAVAILABLE",
+          "reason": "Model timeout/bad output failed after retry; confirmed booking kept and handed to a human",
+          "sent_to_human": true
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-27T14:54:35+00:00",
+          "visit_id": 2,
+          "agent": "calling",
+          "decision": "start_call",
+          "reason_code": "START_CALL",
+          "reason": "Calling Ramesh Iyer about tomorrow's fridge visit (10 am to 12 pm); do-not-call checked",
+          "sent_to_human": false
+        }
+      ],
+      "reply": "Sorry, I am having trouble understanding right now. I have passed your case to a person from our team who will call you back. Goodbye.",
+      "prompt": {
+        "kind": "input",
+        "turn_id": "trace-injected-timeout:call:2:a1:t1",
+        "text": "Hello, this is Shramii home repair service. Your fridge visit is booked for tomorrow, 10 am to 12 pm. Press 1 to confirm, 2 to cancel, or 3 to reschedule. You can also speak your answer.",
+        "step": "menu",
+        "visit_id": 2,
+        "customer_name": "Ramesh Iyer",
+        "language": "en",
+        "attempt": 1,
+        "purpose": "confirm",
+        "options": [
+          {
+            "key": "1",
+            "label": "Confirm"
+          },
+          {
+            "key": "2",
+            "label": "Cancel"
+          },
+          {
+            "key": "3",
+            "label": "Reschedule"
+          }
+        ],
+        "handoffs": []
+      }
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "h-imeout-01",
+      "visit_id": 1,
+      "call_id": "trace-injected-timeout:call:1",
+      "customer_name": "Asha Verma",
+      "priority": "normal",
+      "reason_code": "MODEL_UNAVAILABLE",
+      "reason": "Model failed after one retry (attempt 1: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)); confirmed booking kept, needs a human",
+      "agent": "detail",
+      "status": "open",
+      "resolution": null,
+      "resolution_note": null,
+      "created_at": "2026-12-27T14:54:35+00:00",
+      "resolved_at": null
+    }
+  ],
+  "decisions": [
+    {
+      "seq": 1,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "calling",
+      "decision": "start_call",
+      "reason_code": "START_CALL",
+      "reason": "Calling Asha Verma about tomorrow's washing machine visit (10 am to 12 pm); do-not-call checked",
+      "sent_to_human": false
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "calling",
+      "decision": "confirm_visit",
+      "reason_code": "CONFIRMED",
+      "reason": "Customer confirmed the visit (key 1); slot 10-12 is booked",
+      "sent_to_human": false
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 1,
+      "agent": "detail",
+      "decision": "handoff_model_failed",
+      "reason_code": "MODEL_UNAVAILABLE",
+      "reason": "Model timeout/bad output failed after retry; confirmed booking kept and handed to a human",
+      "sent_to_human": true
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-27T14:54:35+00:00",
+      "visit_id": 2,
+      "agent": "calling",
+      "decision": "start_call",
+      "reason_code": "START_CALL",
+      "reason": "Calling Ramesh Iyer about tomorrow's fridge visit (10 am to 12 pm); do-not-call checked",
+      "sent_to_human": false
+    }
+  ],
+  "store_effect": {
+    "visits": [
+      {
+        "id": 1,
+        "customer_id": 1,
+        "visit_date": "2026-12-28",
+        "appliance": "washing_machine",
+        "problem": null,
+        "landmark": null,
+        "status": "needs_human",
+        "requested_slot": null,
+        "slot_certainty": null,
+        "customer_name": "Asha Verma",
+        "phone": "+91-98200-10001",
+        "language": "en",
+        "do_not_call": false,
+        "active_slot": {
+          "id": 1,
+          "technician_id": 1,
+          "visit_date": "2026-12-28",
+          "slot_code": "10-12",
+          "visit_id": 1,
+          "status": "booked",
+          "reason": "customer confirmed by phone (key 1)"
+        }
+      },
+      {
+        "id": 2,
+        "customer_id": 2,
+        "visit_date": "2026-12-28",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "status": "pending",
+        "requested_slot": null,
+        "slot_certainty": null,
+        "customer_name": "Ramesh Iyer",
+        "phone": "+91-98200-10002",
+        "language": "en",
+        "do_not_call": false,
+        "active_slot": {
+          "id": 2,
+          "technician_id": 2,
+          "visit_date": "2026-12-28",
+          "slot_code": "10-12",
+          "visit_id": 2,
+          "status": "held",
+          "reason": "seed: reserved for tomorrow's visit, awaiting confirmation"
+        }
+      }
+    ],
+    "active_schedule": [
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "10-12",
+        "visit_id": 1,
+        "schedule_status": "booked",
+        "reason": "customer confirmed by phone (key 1)",
+        "customer_name": "Asha Verma",
+        "phone": "+91-98200-10001",
+        "language": "en",
+        "appliance": "washing_machine",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "needs_human"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "12-14",
+        "visit_id": 3,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Sunita Devi",
+        "phone": "+91-98200-10003",
+        "language": "hi",
+        "appliance": "ceiling_fan",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "14-16",
+        "visit_id": 6,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Deepak Yadav",
+        "phone": "+91-98200-10006",
+        "language": "hinglish",
+        "appliance": "washing_machine",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 1,
+        "technician_name": "Ravi Kumar",
+        "slot_code": "16-18",
+        "visit_id": 9,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Neha Kulkarni",
+        "phone": "+91-98200-10009",
+        "language": "hinglish",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "10-12",
+        "visit_id": 2,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Ramesh Iyer",
+        "phone": "+91-98200-10002",
+        "language": "en",
+        "appliance": "refrigerator",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "12-14",
+        "visit_id": 4,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Imran Sheikh",
+        "phone": "+91-98200-10004",
+        "language": "hinglish",
+        "appliance": "air_conditioner",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 2,
+        "technician_name": "Suresh Patil",
+        "slot_code": "14-16",
+        "visit_id": 7,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Farida Khan",
+        "phone": "+91-98200-10007",
+        "language": "hi",
+        "appliance": "water_heater",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "12-14",
+        "visit_id": 5,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Kavita Nair",
+        "phone": "+91-98200-10005",
+        "language": "en",
+        "appliance": "microwave_oven",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "14-16",
+        "visit_id": 8,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Arjun Mehta",
+        "phone": "+91-98200-10008",
+        "language": "en",
+        "appliance": "dishwasher",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      },
+      {
+        "technician_id": 3,
+        "technician_name": "Anita Sharma",
+        "slot_code": "16-18",
+        "visit_id": 10,
+        "schedule_status": "held",
+        "reason": "seed: reserved for tomorrow's visit, awaiting confirmation",
+        "customer_name": "Meera Joshi",
+        "phone": "+91-98200-10010",
+        "language": "en",
+        "appliance": "air_conditioner",
+        "problem": null,
+        "landmark": null,
+        "visit_status": "pending"
+      }
+    ]
+  },
+  "mongo": {
+    "transcripts": [
+      {
+        "call_id": "trace-injected-timeout:call:1",
+        "visit_id": 1,
+        "purpose": "confirm",
+        "outcome": "model_unavailable",
+        "turns": 6
+      }
+    ],
+    "extractions": [
+      {
+        "visit_id": 1,
+        "attempts": 2,
+        "failed": true,
+        "errors": [
+          "attempt 1: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)",
+          "attempt 2: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)"
+        ]
+      }
+    ],
+    "decision_logs": 4,
+    "write_failures": 0
+  }
+}

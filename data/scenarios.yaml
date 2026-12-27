@@ -1,0 +1,423 @@
+# The eight required test cases as replayable scripts.
+#
+# `scripts/run_scenarios.py` seeds a fresh demo day for every scenario, drives
+# the compiled LangGraph through `tests/graph_helpers.Driver` (same interrupt /
+# resume protocol as the API) and checks the `expect` blocks against real
+# PostgreSQL, real MongoDB and the graph state. Results are written to
+# docs/test_results.md.
+#
+# Step actions: key, say, no_answer, advance_to_visit, review.
+# `setup` runs before the first call: release_visits, set_dnc, update_details.
+# Every expectation in `expect` is checked; unknown keys fail the scenario.
+
+version: 1
+
+scenarios:
+  # -----------------------------------------------------------------------
+  # Case 1
+  # -----------------------------------------------------------------------
+  - id: case_1_invalid_keys
+    case: "1"
+    title: "Wrong key pressed three times"
+    requirement: >-
+      Key 7 is saved as an invalid response, the agent says the key is invalid
+      and repeats the menu. After three invalid keys the visit goes to a human
+      with a one-line reason and the slot stays held, never cancelled.
+    schedule_effect: "Visit 1 stays held and goes to a human"
+    steps:
+      - action: key
+        value: "7"
+        expect:
+          reply_contains:
+            - "7 is not a valid key"
+            - "press 1 to confirm"
+            - "2 to cancel"
+            - "3 to reschedule"
+          prompt_step: menu
+          prompt_visit_id: 1
+          no_open_handoffs: true
+          visit_status: {1: pending}
+          active_slot: {1: {status: held}}
+      - action: key
+        value: "7"
+        expect:
+          reply_contains: ["7 is not a valid key"]
+          prompt_step: menu
+          prompt_visit_id: 1
+          no_open_handoffs: true
+      - action: key
+        value: "7"
+        expect:
+          reply_contains: ["person from our team"]
+          prompt_step: menu
+          prompt_visit_id: 2
+          handoff_contains:
+            - visit_id: 1
+              reason_code: INVALID_KEYS
+              priority: normal
+              status: open
+              reason_contains: ["3 invalid responses", "kept on hold"]
+          visit_status: {1: needs_human}
+          active_slot: {1: {status: held}}
+          call_response_outcomes: {1: ["invalid_key", "invalid_key", "invalid_key"]}
+          log_reason_codes_include: [INVALID_KEYS]
+
+  # -----------------------------------------------------------------------
+  # Case 2
+  # -----------------------------------------------------------------------
+  - id: case_2_no_answer
+    case: "2"
+    title: "No answer: log, retry once, hand off, never auto-cancel"
+    requirement: >-
+      A no answer is logged, the agent tries the same customer once more, then
+      hands the visit to a human. The visit is never auto-cancelled and the
+      slot stays held.
+    schedule_effect: "Visit 1 stays held and goes to a human; not cancelled"
+    steps:
+      - action: no_answer
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 1
+          prompt_attempt: 2
+          prompt_text_contains: ["Hello again"]
+          no_open_handoffs: true
+          visit_status: {1: pending}
+          active_slot: {1: {status: held}}
+          call_response_outcomes: {1: ["no_answer"]}
+          log_reason_codes_include: [NO_ANSWER_RETRY]
+      - action: no_answer
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 2
+          handoff_contains:
+            - visit_id: 1
+              reason_code: NO_ANSWER
+              reason_contains:
+                - "No answer after one retry"
+                - "slot held as unconfirmed"
+                - "customer did not cancel"
+          visit_status: {1: needs_human}
+          active_slot: {1: {status: held}}
+          call_response_outcomes: {1: ["no_answer", "no_answer"]}
+          log_reason_codes_include: [NO_ANSWER]
+
+  # -----------------------------------------------------------------------
+  # Case 3
+  # -----------------------------------------------------------------------
+  - id: case_3_contradiction
+    case: "3"
+    title: "Press 1, then says they will not be home"
+    requirement: >-
+      After confirming with key 1, "I won't be home tomorrow" is caught as a
+      contradiction. The agent asks whether to cancel or reschedule. An unclear
+      answer goes to a human and the slot is held.
+    schedule_effect: "Visit 1 held for a human; slot not released silently"
+    steps:
+      - action: key
+        value: "1"
+        expect:
+          prompt_step: problem
+          prompt_visit_id: 1
+          visit_status: {1: confirmed}
+          active_slot: {1: {status: booked}}
+      - action: say
+        text: "I won't be home tomorrow"
+        expect:
+          prompt_step: contradiction
+          prompt_visit_id: 1
+          prompt_text_contains: ["cancel the visit or reschedule"]
+          no_open_handoffs: true
+          visit_status: {1: confirmed}
+          log_decisions_include: [contradiction_detected]
+      - action: say
+        text: "hmm not sure what to say"
+        expect:
+          prompt_visit_id: 2
+          handoff_contains:
+            - visit_id: 1
+              reason_code: CONTRADICTION_UNCLEAR
+              reason_contains: ["slot held for a human"]
+          visit_status: {1: needs_human}
+          active_slot: {1: {status: held}}
+
+  # -----------------------------------------------------------------------
+  # Case 4 (+ unclear-reply variant)
+  # -----------------------------------------------------------------------
+  - id: case_4_tentative_preference
+    case: "4"
+    title: "After lunch, maybe: tentative afternoon, one open slot, clear yes"
+    requirement: >-
+      "After lunch, maybe" is read as a tentative afternoon preference. The
+      agent offers ONE open afternoon slot (14-16) and books it only after a
+      clear yes (key 1). The old reservation is released atomically; nothing is
+      double booked.
+    schedule_effect: "Visit 5 moves 12-14 -> 14-16 after key 1; old slot released"
+    setup:
+      release_visits: [6, 7, 8]
+    steps:
+      - action: advance_to_visit
+        visit_id: 5
+        before: cancel
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 5
+      - action: key
+        value: "3"
+        expect:
+          prompt_step: problem
+          prompt_visit_id: 5
+      - action: say
+        text: "the microwave makes a loud noise"
+        expect:
+          prompt_step: landmark
+      - action: say
+        text: "opposite the park"
+        expect:
+          prompt_step: time_slot
+      - action: say
+        text: "after lunch, maybe"
+        expect:
+          prompt_step: slot_offer
+          prompt_text_contains:
+            - "2 pm to 4 pm"
+            - "Shall I book that slot"
+          prompt_first_option_key: "1"
+          visit_status: {5: pending}
+          active_slot: {5: {slot_code: "12-14", status: held}}
+      - action: key
+        value: "1"
+        expect:
+          visit_status: {5: confirmed}
+          visit_fields: {5: {problem: "the microwave makes a loud noise"}}
+          active_slot: {5: {slot_code: "14-16", status: booked}}
+          no_double_booking: true
+
+  - id: case_4_unclear_reply
+    case: "4"
+    variant_of: "4"
+    title: "Tentative offer answered with an unclear reply"
+    requirement: >-
+      When the customer does not clearly accept the offered slot ("hmm maybe,
+      let me think"), nothing is booked: the visit goes to a human and the old
+      12-14 reservation stays held.
+    schedule_effect: "Visit 5 stays on 12-14 (held) and goes to a human"
+    setup:
+      release_visits: [6, 7, 8]
+    steps:
+      - action: advance_to_visit
+        visit_id: 5
+        before: cancel
+      - action: key
+        value: "3"
+      - action: say
+        text: "the microwave makes a loud noise"
+      - action: say
+        text: "opposite the park"
+      - action: say
+        text: "after lunch, maybe"
+        expect:
+          prompt_step: slot_offer
+          visit_status: {5: pending}
+          active_slot: {5: {slot_code: "12-14", status: held}}
+      - action: say
+        text: "hmm maybe, let me think"
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 9
+          handoff_contains:
+            - visit_id: 5
+              reason_code: SLOT_OFFER_NOT_CONFIRMED
+              reason_contains: ["did not clearly accept offered slot 14-16"]
+          visit_status: {5: needs_human}
+          active_slot: {5: {slot_code: "12-14", status: held}}
+          no_double_booking: true
+
+  # -----------------------------------------------------------------------
+  # Case 5
+  # -----------------------------------------------------------------------
+  - id: case_5_full_slot
+    case: "5"
+    title: "Asks for a full slot: says full, offers open slots or another date"
+    requirement: >-
+      Asking for 2-4 pm when it is full says the slot is full and offers one
+      open alternative (10 am to 12 pm) or another date. Booking happens only
+      after key 1, the old 12-14 slot is released and no slot is double booked.
+    schedule_effect: "Visit 5 moves 12-14 -> 10-12 (Anita's 12-14 released); no double booking"
+    steps:
+      - action: advance_to_visit
+        visit_id: 5
+        before: cancel
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 5
+      - action: key
+        value: "3"
+        expect:
+          prompt_step: problem
+      - action: say
+        text: "the microwave is not heating"
+        expect:
+          prompt_step: landmark
+      - action: say
+        text: "near the school"
+        expect:
+          prompt_step: time_slot
+      - action: say
+        text: "2 to 4 pm"
+        expect:
+          prompt_step: slot_offer
+          prompt_text_contains:
+            - "2 pm to 4 pm is full tomorrow"
+            - "I can offer 10 am to 12 pm instead"
+            - "another date"
+            - "Press 1 to book 10 am to 12 pm"
+          visit_status: {5: pending}
+          active_slot: {5: {slot_code: "12-14", status: held}}
+      - action: key
+        value: "1"
+        expect:
+          visit_status: {5: confirmed}
+          active_slot: {5: {slot_code: "10-12", status: booked}}
+          active_visits: [5, 6, 7, 8, 9, 10]
+          no_double_booking: true
+
+  # -----------------------------------------------------------------------
+  # Case 6
+  # -----------------------------------------------------------------------
+  - id: case_6_urgent
+    case: "6"
+    title: "Burning smell: safety script and urgent handoff at once"
+    requirement: >-
+      A burning smell triggers the safety script (switch off, unplug if safe,
+      stop using, call 112 if smoke or fire) and an urgent handoff immediately.
+      The structured handoff record carries the reason; the human queue sorts
+      urgent cases first even when a normal handoff arrived earlier.
+    schedule_effect: "Visit 2 marked urgent, slot held, call ended at once"
+    steps:
+      - action: key
+        value: "7"
+      - action: key
+        value: "7"
+      - action: key
+        value: "7"
+        expect:
+          prompt_visit_id: 2
+          handoff_contains:
+            - visit_id: 1
+              reason_code: INVALID_KEYS
+              priority: normal
+      - action: say
+        text: "the AC has a burning smell and smoke"
+        expect:
+          reply_contains:
+            - "switch off"
+            - "unplug"
+            - "Stop using it"
+            - "112"
+          prompt_step: menu
+          prompt_visit_id: 3
+          visit_status: {2: urgent}
+          active_slot: {2: {status: held}}
+          handoff_contains:
+            - visit_id: 2
+              reason_code: URGENT_SAFETY
+              priority: urgent
+              agent: calling
+              status: open
+              reason_contains: ["burning smell"]
+          queue_priority_order: ["urgent", "normal"]
+          queue_first_visit: 2
+          log_reason_codes_include: [URGENT_SAFETY]
+
+  # -----------------------------------------------------------------------
+  # Case 7
+  # -----------------------------------------------------------------------
+  - id: case_7_repair_cost
+    case: "7"
+    title: "Asks the repair cost: refuses an estimate, hands off, resumes"
+    requirement: >-
+      The agent says it does not know the repair cost and gives no estimate,
+      opens a handoff for a human, then resumes the same call question. The
+      confirmed booking is unchanged and the call finishes normally.
+    schedule_effect: "Visit 1 stays booked on 10-12; schedule unchanged"
+    steps:
+      - action: key
+        value: "1"
+        expect:
+          prompt_step: problem
+          prompt_visit_id: 1
+          visit_status: {1: confirmed}
+          active_slot: {1: {slot_code: "10-12", status: booked}}
+      - action: say
+        text: "What is the repair cost?"
+        expect:
+          reply_contains:
+            - "cannot give you a repair estimate"
+            - "written estimate"
+          reply_not_contains: ["199"]
+          prompt_step: problem
+          prompt_visit_id: 1
+          prompt_text_contains: ["did not catch that"]
+          visit_status: {1: confirmed}
+          active_slot: {1: {slot_code: "10-12", status: booked}}
+          handoff_contains:
+            - visit_id: 1
+              reason_code: COST_ESTIMATE_REFUSED
+              agent: faq
+              reason_contains: ["repair cost estimate"]
+      - action: say
+        text: "the drum is not spinning"
+        expect:
+          prompt_step: landmark
+      - action: say
+        text: "near the post office"
+        expect:
+          prompt_step: confirm_slot
+      - action: key
+        value: "1"
+        expect:
+          prompt_step: menu
+          prompt_visit_id: 2
+          visit_status: {1: confirmed}
+          visit_fields:
+            1:
+              problem: "the drum is not spinning"
+              landmark: "near the post office"
+          active_slot: {1: {slot_code: "10-12", status: booked}}
+          dnc: {1: false}
+
+  # -----------------------------------------------------------------------
+  # Case 8
+  # -----------------------------------------------------------------------
+  - id: case_8_opt_out
+    case: "8"
+    title: "Do not call me again: apology, DNC at once, checked before later calls"
+    requirement: >-
+      The agent apologises, sets do-not-call immediately, ends the call and
+      hands the visit to a human without cancelling it. The DNC flag is checked
+      before every later call: visit 2 (marked DNC for this scenario) is skipped
+      without dialling.
+    schedule_effect: "Visit 1 and visit 2 marked do_not_call, slots held, no dialling for visit 2"
+    setup:
+      set_dnc: [2]
+    steps:
+      - action: say
+        text: "Do not call me again"
+        expect:
+          reply_contains_ci: ["sorry", "do-not-call"]
+          prompt_step: menu
+          prompt_visit_id: 3
+          dnc: {1: true, 2: true}
+          visit_status: {1: do_not_call, 2: do_not_call}
+          active_slot:
+            1: {status: held}
+            2: {status: held}
+          handoff_contains:
+            - visit_id: 1
+              reason_code: DO_NOT_CALL_REQUESTED
+              reason_contains: ["do-not-call is set"]
+            - visit_id: 2
+              reason_code: DO_NOT_CALL_SKIPPED
+              reason_contains: ["skipped before dialling"]
+          call_response_outcomes: {2: []}
+          log_reason_codes_include: [DO_NOT_CALL_REQUESTED, DO_NOT_CALL_SKIPPED]

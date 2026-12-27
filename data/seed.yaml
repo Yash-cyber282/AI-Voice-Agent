@@ -1,0 +1,102 @@
+# Mock data for the Shramii Voice AI Agent demo (all names, phones and jobs are fictional).
+#
+# Tomorrow starts full: 3 technicians work 4 + 3 + 3 = 10 slot windows and
+# 10 visits fill all of them. One customer is already flagged do-not-call so
+# the "checked before every call" branch is visible in the demo.
+#
+# `priority` orders the waiting list (1 = first offer). `added_hours_before_day`
+# only breaks ties between equal priorities.
+
+technicians:
+  - key: ravi
+    name: Ravi Kumar
+    slots: ["10-12", "12-14", "14-16", "16-18"]
+  - key: suresh
+    name: Suresh Patil
+    slots: ["10-12", "12-14", "14-16"]
+  - key: anita
+    name: Anita Sharma
+    slots: ["12-14", "14-16", "16-18"]
+
+customers:
+  asha:    { name: Asha Verma,     phone: "+91-98200-10001", language: en }
+  ramesh:  { name: Ramesh Iyer,    phone: "+91-98200-10002", language: en }
+  sunita:  { name: Sunita Devi,    phone: "+91-98200-10003", language: hi }
+  imran:   { name: Imran Sheikh,   phone: "+91-98200-10004", language: hinglish }
+  kavita:  { name: Kavita Nair,    phone: "+91-98200-10005", language: en }
+  deepak:  { name: Deepak Yadav,   phone: "+91-98200-10006", language: hinglish }
+  farida:  { name: Farida Khan,    phone: "+91-98200-10007", language: hi }
+  arjun:   { name: Arjun Mehta,    phone: "+91-98200-10008", language: en }
+  neha:    { name: Neha Kulkarni,  phone: "+91-98200-10009", language: hinglish }
+  meera:   { name: Meera Joshi,    phone: "+91-98200-10010", language: en, do_not_call: true }
+  pooja:   { name: Pooja Deshmukh, phone: "+91-98200-20001", language: hinglish }
+  vikram:  { name: Vikram Singh,   phone: "+91-98200-20002", language: hi }
+  sneha:   { name: Sneha Rao,      phone: "+91-98200-20003", language: en }
+  mohan:   { name: Mohan Das,      phone: "+91-98200-20004", language: hi }
+
+# The ten visits that fill tomorrow's capacity.
+visits:
+  - customer: asha
+    appliance: washing_machine
+    technician: ravi
+    slot: "10-12"
+  - customer: ramesh
+    appliance: refrigerator
+    technician: suresh
+    slot: "10-12"
+  - customer: sunita
+    appliance: ceiling_fan
+    technician: ravi
+    slot: "12-14"
+  - customer: imran
+    appliance: air_conditioner
+    technician: suresh
+    slot: "12-14"
+  - customer: kavita
+    appliance: microwave_oven
+    technician: anita
+    slot: "12-14"
+  - customer: deepak
+    appliance: washing_machine
+    technician: ravi
+    slot: "14-16"
+  - customer: farida
+    appliance: water_heater
+    technician: suresh
+    slot: "14-16"
+  - customer: arjun
+    appliance: dishwasher
+    technician: anita
+    slot: "14-16"
+  - customer: neha
+    appliance: refrigerator
+    technician: ravi
+    slot: "16-18"
+  - customer: meera
+    appliance: air_conditioner
+    technician: anita
+    slot: "16-18"
+
+# Four people waiting. A waiting-list customer only gets a slot after
+# confirming by phone; nothing is booked for them before that.
+waiting_list:
+  - customer: pooja
+    appliance: washing_machine
+    requested_slot: "14-16"
+    priority: 1
+    added_hours_before_day: 38
+  - customer: vikram
+    appliance: air_cooler
+    requested_slot: "10-12"
+    priority: 2
+    added_hours_before_day: 37
+  - customer: sneha
+    appliance: water_heater
+    requested_slot: "16-18"
+    priority: 3
+    added_hours_before_day: 36
+  - customer: mohan
+    appliance: refrigerator
+    requested_slot: "12-14"
+    priority: 4
+    added_hours_before_day: 35

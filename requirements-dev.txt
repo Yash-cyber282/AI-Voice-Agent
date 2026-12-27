@@ -1,0 +1,9 @@
+# Test and tooling dependencies.
+-r requirements.txt
+pytest==9.2.0
+pytest-timeout==2.4.0
+httpx==0.29.0
+ruff==0.17.8
+# Optional: lets the DB tests run against a real PostgreSQL without Docker.
+# Used only by scripts/dev_services.py; the app itself talks to POSTGRES_DSN.
+pgserver==0.1.4
