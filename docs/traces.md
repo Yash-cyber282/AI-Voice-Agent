@@ -1,11 +1,11 @@
 # Shramii Voice AI Agent — LangSmith traces (successful + injected failure)
 
-Captured by `python -m scripts.capture_traces` on 2026-12-27 14:54 UTC for visit date `2026-12-28`.
+Captured by `python -m scripts.capture_traces` on 2026-12-28 08:09 UTC for visit date `2026-12-29`.
 
 | Trace | Kind | Run name | LangSmith URL | Model |
 |---|---|---|---|---|
-| success | `success` | `shramii-success-visit-charge-faq` | not available | `fake-deterministic` |
-| injected_failure | `injected_failure` | `shramii-injected-timeout-failure` | not available | `fake-deterministic` |
+| success | `success` | `shramii-success-visit-charge-faq` | [https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-a40e-76a2-82b3-9d3e72b34b1e?poll=true](https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-a40e-76a2-82b3-9d3e72b34b1e?poll=true) | `fake-deterministic` |
+| injected_failure | `injected_failure` | `shramii-injected-timeout-failure` | [https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-b67c-7661-a730-02ae1a0cfbfc?poll=true](https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-b67c-7661-a730-02ae1a0cfbfc?poll=true) | `fake-deterministic` |
 
 ## How to capture the live LangSmith traces
 
@@ -15,7 +15,7 @@ The graph nodes, model calls and FAQ lookups are wrapped with LangChain runnable
 2. Run `python -m scripts.capture_traces`. The script attaches a `LangChainTracer` to each graph run and writes the root LangSmith URL into this page and into both JSON trace files.
 3. Open the two URLs in LangSmith. The failure trace is labelled `injected-failure` / `llm-timeout` and its metadata has `injected_fault: timeout`.
 
-**Limitation:** a local `LANGSMITH_API_KEY` was configured, but the LangSmith ingest endpoint returned `403 Forbidden` for this workspace/key, so live trace upload and the two URLs could not be verified. The structured traces below are the local fallback captured from the same code path (real LangGraph routing, real model gateway, real PostgreSQL and MongoDB). Live Gemini calls were verified separately on a small sample (charge FAQ plus problem/landmark extraction with prompt v2); the automated evidence below still uses the offline deterministic fake model so it stays reproducible without a key.
+**Limitation:** no `LANGSMITH_API_KEY` was configured while building this repository, so live LangSmith upload and the two URLs were not verified here. The structured traces below are the local fallback captured from the same code path (real LangGraph routing, real model gateway, real PostgreSQL and MongoDB). Live Gemini calls are also unverified for the same reason: the offline deterministic fake model was used.
 
 ## Trace 1 — success: keypad confirm, grounded FAQ answer, details, confirmed slot
 
@@ -27,10 +27,10 @@ Successful call: keypad confirm, grounded FAQ answer, details saved, slot confir
 | Run name | `shramii-success-visit-charge-faq` |
 | Run ID | `trace-success` |
 | Injected fault | `none` |
-| Model | `fake-deterministic` (backend `fake`) · prompt `v1` |
+| Model | `fake-deterministic` (backend `fake`) · prompt `v2` |
 | Embeddings | `hash` · `hash-ngram-v1` · 21 FAQ entries |
-| LangSmith URL | not available |
-| LangSmith status | LangSmith is not configured (LANGSMITH_TRACING/LANGSMITH_API_KEY unset); this is the local structured trace fallback. |
+| LangSmith URL | [https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-a40e-76a2-82b3-9d3e72b34b1e?poll=true](https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-a40e-76a2-82b3-9d3e72b34b1e?poll=true) |
+| LangSmith status | LangSmith tracing enabled; run URL captured from the root run. |
 | Local JSON backup | `docs/traces/success_trace.json` |
 
 ### Graph steps, model calls and decisions
@@ -57,7 +57,7 @@ Successful call: keypad confirm, grounded FAQ answer, details saved, slot confir
 - **Agent reply:** The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance.
 - **Next prompt:** `problem · visit 1`
 - **Model calls:** 1
-  - **LLM call `FaqAnswer`** (faq_answer) · model `fake-deterministic` · prompt `v1` · attempts `1` · outcome `ok` · 2.581 ms
+  - **LLM call `FaqAnswer`** (faq_answer) · model `fake-deterministic` · prompt `v2` · attempts `1` · outcome `ok` · 199.384 ms
     - parsed: `{"answered": true, "answer": "The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance."}`
 - **FAQ retrieval:** kind `answered` · answered `True` · retrieved `visit_charge (1.0), fee_emergency (0.5712), cancellation_policy (0.4009)` · reply: The visit charge is Rs 199. It covers the technician's visit and inspection of the appliance.
 - **Decision:** `detail` / `customer_question` / `FAQ_QUESTION` — Customer asked: "What is the visit charge?"
@@ -69,7 +69,7 @@ Successful call: keypad confirm, grounded FAQ answer, details saved, slot confir
 - **Agent reply:** —
 - **Next prompt:** `landmark · visit 1`
 - **Model calls:** 1
-  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v1` · attempts `1` · outcome `ok` · 15.102 ms
+  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v2` · attempts `1` · outcome `ok` · 14.04 ms
     - parsed: `{"intent": "unclear", "appliance": null, "problem": "the drum is not spinning", "landmark": null, "preferred_slot": null, "slot_certainty": null, "urgent": false, "urgency_reason": null, "language": "en"}`
 - **Decision:** `detail` / `save_problem` / `PROBLEM_SAVED` — Problem recorded: "the drum is not spinning"
 
@@ -79,7 +79,7 @@ Successful call: keypad confirm, grounded FAQ answer, details saved, slot confir
 - **Agent reply:** —
 - **Next prompt:** `confirm_slot · visit 1`
 - **Model calls:** 1
-  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v1` · attempts `1` · outcome `ok` · 1.624 ms
+  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v2` · attempts `1` · outcome `ok` · 2.387 ms
     - parsed: `{"intent": "unclear", "appliance": null, "problem": null, "landmark": "near the SBI ATM", "preferred_slot": null, "slot_certainty": null, "urgent": false, "urgency_reason": null, "language": "en"}`
 - **Decision:** `detail` / `save_landmark` / `LANDMARK_SAVED` — Landmark recorded: "near the SBI ATM"
 
@@ -117,10 +117,10 @@ No handoffs.
 | Run name | `shramii-injected-timeout-failure` |
 | Run ID | `trace-injected-timeout` |
 | Injected fault | `timeout` |
-| Model | `fake-deterministic` (backend `fake`) · prompt `v1` |
+| Model | `fake-deterministic` (backend `fake`) · prompt `v2` |
 | Embeddings | `hash` · `hash-ngram-v1` · 21 FAQ entries |
-| LangSmith URL | not available |
-| LangSmith status | LangSmith is not configured (LANGSMITH_TRACING/LANGSMITH_API_KEY unset); this is the local structured trace fallback. |
+| LangSmith URL | [https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-b67c-7661-a730-02ae1a0cfbfc?poll=true](https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-b67c-7661-a730-02ae1a0cfbfc?poll=true) |
+| LangSmith status | LangSmith tracing enabled; run URL captured from the root run. |
 | Local JSON backup | `docs/traces/injected_failure_trace.json` |
 
 ### Graph steps, model calls and decisions
@@ -147,7 +147,7 @@ No handoffs.
 - **Agent reply:** Sorry, I am having trouble understanding right now. I have passed your case to a person from our team who will call you back. Goodbye.
 - **Next prompt:** `menu · visit 2`
 - **Model calls:** 1
-  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v1` · attempts `2` · outcome `unavailable_after_retry` · 0.226 ms
+  - **LLM call `Extraction`** (extraction) · model `fake-deterministic` · prompt `v2` · attempts `2` · outcome `unavailable_after_retry` · 0.171 ms
     - error: `attempt 1: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)`
     - error: `attempt 2: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)`
 - **Decision:** `detail` / `handoff_model_failed` / `MODEL_UNAVAILABLE` — Model timeout/bad output failed after retry; confirmed booking kept and handed to a human

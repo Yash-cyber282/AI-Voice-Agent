@@ -5,15 +5,15 @@
     "run_id": "trace-injected-timeout",
     "fault": "timeout",
     "note": "INJECTED failure: LLM_FAULT=timeout was set on purpose with the test switch; the timeout is not a live provider outage. The keypad still worked, the model call failed, was retried once, then the call was handed to a human.",
-    "generated_at": "2026-12-27T14:54:35Z",
-    "langsmith_enabled": false,
-    "langsmith_url": null,
-    "langsmith_status": "LangSmith is not configured (LANGSMITH_TRACING/LANGSMITH_API_KEY unset); this is the local structured trace fallback."
+    "generated_at": "2026-12-28T08:09:42Z",
+    "langsmith_enabled": true,
+    "langsmith_url": "https://aws.smith.langchain.com/o/085fdfbb-e5c0-4867-905e-67ee5c3b2c38/projects/p/fca0305e-38c4-42fa-95f0-e5cfe9de95f9/r/01a2bbb2-b67c-7661-a730-02ae1a0cfbfc?poll=true",
+    "langsmith_status": "LangSmith tracing enabled; run URL captured from the root run."
   },
   "model": {
     "backend": "fake",
     "model": "fake-deterministic",
-    "prompt_version": "v1",
+    "prompt_version": "v2",
     "fault": "timeout"
   },
   "faq": {
@@ -42,7 +42,7 @@
       "decisions": [
         {
           "seq": 1,
-          "at": "2026-12-27T14:54:35+00:00",
+          "at": "2026-12-28T08:09:41+00:00",
           "visit_id": 1,
           "agent": "calling",
           "decision": "start_call",
@@ -89,7 +89,7 @@
       "decisions": [
         {
           "seq": 2,
-          "at": "2026-12-27T14:54:35+00:00",
+          "at": "2026-12-28T08:09:41+00:00",
           "visit_id": 1,
           "agent": "calling",
           "decision": "confirm_visit",
@@ -124,19 +124,19 @@
           "schema": "Extraction",
           "model": "fake-deterministic",
           "backend": "fake",
-          "prompt_version": "v1",
+          "prompt_version": "v2",
           "fault": "timeout",
           "messages": [
             {
               "role": "system",
-              "content": "You are the language reader for Shramii, a home-appliance repair service in India. You do not decide anything; you only turn ONE customer utterance into the Extraction JSON.\n\nReturn only JSON with exactly these fields:\n- intent: one of \"confirm\", \"cancel\", \"reschedule\", \"question\", \"opt_out\", \"unclear\"\n- appliance: lowercase snake_case appliance name if mentioned, else null\n- problem: what is wrong with the appliance, only if the customer describes it at this step, else null\n- landmark: a nearby landmark for the home, only if the customer gives one at this step, else null\n- preferred_slot: one of ['10-12', '12-14', '14-16', '16-18'] if the customer mentions a preferred time window, else null"
+              "content": "You are the language reader for Shramii, a home-appliance repair service in India. You do not decide anything; you only turn ONE customer utterance into the Extraction JSON.\n\nReturn only JSON with exactly these fields:\n- intent: one of \"confirm\", \"cancel\", \"reschedule\", \"question\", \"opt_out\", \"unclear\".\n  Use \"question\" ONLY when the customer is asking Shramii for information (price, charges, timing,\n  availability, policy, service). Describing a fault (for example \"the washing machine is not spinning\"\n  or \"the AC is not cooling\") or giving a landmark is NOT a question: use \"unclear\" and fill\n  problem/landmark instead. Use \"confirm\"/\"cancel\"/\"reschedule\"/\"opt_out\" only for those explicit r"
             },
             {
               "role": "human",
-              "content": "TASK: extract\nPROMPT_VERSION: v1\nSTEP: problem\nLANGUAGE: en\nAPPLIANCE: washing_machine\nCONFIRMED_ONCE: yes\nQUESTION_ASKED_START\nIn a few words, what is the problem with your washing machine?\nQUESTION_ASKED_END\nUTTERANCE_START\nthe drum is not spinning\nUTTERANCE_END"
+              "content": "TASK: extract\nPROMPT_VERSION: v2\nSTEP: problem\nLANGUAGE: en\nAPPLIANCE: washing_machine\nCONFIRMED_ONCE: yes\nQUESTION_ASKED_START\nIn a few words, what is the problem with your washing machine?\nQUESTION_ASKED_END\nUTTERANCE_START\nthe drum is not spinning\nUTTERANCE_END"
             }
           ],
-          "started_at": "2026-12-27T14:54:35Z",
+          "started_at": "2026-12-28T08:09:41Z",
           "outcome": "unavailable_after_retry",
           "attempts": 2,
           "errors": [
@@ -144,14 +144,14 @@
             "attempt 2: ModelTimeoutError: Injected timeout (LLM_FAULT=timeout)"
           ],
           "result": null,
-          "duration_ms": 0.226
+          "duration_ms": 0.171
         }
       ],
       "faq_events": [],
       "decisions": [
         {
           "seq": 3,
-          "at": "2026-12-27T14:54:35+00:00",
+          "at": "2026-12-28T08:09:41+00:00",
           "visit_id": 1,
           "agent": "detail",
           "decision": "handoff_model_failed",
@@ -161,7 +161,7 @@
         },
         {
           "seq": 4,
-          "at": "2026-12-27T14:54:35+00:00",
+          "at": "2026-12-28T08:09:41+00:00",
           "visit_id": 2,
           "agent": "calling",
           "decision": "start_call",
@@ -212,14 +212,14 @@
       "status": "open",
       "resolution": null,
       "resolution_note": null,
-      "created_at": "2026-12-27T14:54:35+00:00",
+      "created_at": "2026-12-28T08:09:41+00:00",
       "resolved_at": null
     }
   ],
   "decisions": [
     {
       "seq": 1,
-      "at": "2026-12-27T14:54:35+00:00",
+      "at": "2026-12-28T08:09:41+00:00",
       "visit_id": 1,
       "agent": "calling",
       "decision": "start_call",
@@ -229,7 +229,7 @@
     },
     {
       "seq": 2,
-      "at": "2026-12-27T14:54:35+00:00",
+      "at": "2026-12-28T08:09:41+00:00",
       "visit_id": 1,
       "agent": "calling",
       "decision": "confirm_visit",
@@ -239,7 +239,7 @@
     },
     {
       "seq": 3,
-      "at": "2026-12-27T14:54:35+00:00",
+      "at": "2026-12-28T08:09:41+00:00",
       "visit_id": 1,
       "agent": "detail",
       "decision": "handoff_model_failed",
@@ -249,7 +249,7 @@
     },
     {
       "seq": 4,
-      "at": "2026-12-27T14:54:35+00:00",
+      "at": "2026-12-28T08:09:41+00:00",
       "visit_id": 2,
       "agent": "calling",
       "decision": "start_call",
@@ -263,7 +263,7 @@
       {
         "id": 1,
         "customer_id": 1,
-        "visit_date": "2026-12-28",
+        "visit_date": "2026-12-29",
         "appliance": "washing_machine",
         "problem": null,
         "landmark": null,
@@ -277,7 +277,7 @@
         "active_slot": {
           "id": 1,
           "technician_id": 1,
-          "visit_date": "2026-12-28",
+          "visit_date": "2026-12-29",
           "slot_code": "10-12",
           "visit_id": 1,
           "status": "booked",
@@ -287,7 +287,7 @@
       {
         "id": 2,
         "customer_id": 2,
-        "visit_date": "2026-12-28",
+        "visit_date": "2026-12-29",
         "appliance": "refrigerator",
         "problem": null,
         "landmark": null,
@@ -301,7 +301,7 @@
         "active_slot": {
           "id": 2,
           "technician_id": 2,
-          "visit_date": "2026-12-28",
+          "visit_date": "2026-12-29",
           "slot_code": "10-12",
           "visit_id": 2,
           "status": "held",
