@@ -26,6 +26,27 @@ One graph run covers one visit date. Calls are handled one at a time. Each
 customer prompt is a LangGraph `interrupt()`; the API resumes the graph with one
 input (`dtmf`, `speech` or `no_answer`).
 
+```mermaid
+flowchart TD
+    START([START]) --> LOAD["1. load_day<br/>Load tomorrow's pending visits & queue"]
+    LOAD --> ADV["2. advance<br/>Pop next visit, check Do-Not-Call"]
+
+    ADV -->|"Active visit"| CALL["3. calling (interrupt)<br/>1 Confirm / 2 Cancel / 3 Reschedule / Wrong Key / No Answer"]
+    CALL -->|"1 Confirm or 3 Reschedule"| DET["4. detail (interrupt)<br/>Problem, landmark, time slot, safety & contradiction"]
+    CALL -->|"2 Cancel / No Answer / Opt-Out / 3x Wrong Key"| ADV
+    DET -->|"Question?"| FAQ["5. faq (RAG)<br/>Answer from FAQ or escalate"]
+    FAQ -->|"Resume"| DET
+    DET -->|"Call finished"| ADV
+
+    ADV -->|"Queue empty"| DEC["6. decision<br/>Place firm reschedules & offer freed slots to waiting list"]
+    DEC -->|"Waiting-list offer"| ADV
+    DEC -->|"Open handoffs > 0"| REV["7. review (interrupt)<br/>Dispatcher resolves handoffs atomically"]
+    REV -->|"Conflict"| REV
+    REV -->|"Accepted"| COM["8. commit<br/>Save final schedule, log & reply"]
+    DEC -->|"No open handoffs"| COM
+    COM --> END([END])
+```
+
 ```text
 START
   |
