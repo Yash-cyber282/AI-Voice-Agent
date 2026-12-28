@@ -522,6 +522,7 @@ export default function App() {
     const open = (currentRun.handoffs || []).filter((handoff) => handoff.status === 'open');
     const currentDrafts = draftsRef.current;
     const actions = [];
+    const seenVisits = new Set();
 
     for (const handoff of open) {
       const visitId = handoff.visit_id;
@@ -534,6 +535,8 @@ export default function App() {
         });
         return;
       }
+      if (seenVisits.has(visitId)) continue;
+      seenVisits.add(visitId);
       const draft = currentDrafts[visitId] || EMPTY_REVIEW_DRAFT;
       const action = draft.action || 'keep_held';
       if (action === 'assign' && (!draft.technician_id || !draft.slot)) {
